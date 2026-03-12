@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Grafika 2D z użyciem HTML Canvas</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 20px; 
+            background-color: #eee; 
+        }
+        canvas { 
+            border: 2px solid black; 
+            background-color: white; 
+        }
+        .toolbar { 
+            display: flex; 
+            gap: 10px; 
+            align-items: center; 
+            background: #ddd; 
+            padding: 15px; 
+            border-radius: 5px; 
+            margin-bottom: 10px; 
+            border: 1px solid #aaa; 
+        }
+        button { 
+            background-color: #b4ff00; 
+            border: 1px solid #333; 
+            padding: 8px 15px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body onload="init()">
+
+    <div class="toolbar">
+        <button id="clearButton">Clear</button>
+        
+        <label>Kolor:</label>
+        <select id="colorSelect">
+            <option value="red">Red</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="orange">Orange</option>
+        </select>
+
+        <label>Wybierz postać:</label>
+        <select id="shapeSelect">
+            <option value="none">--- Wybierz kształt ---</option>
+            <option value="1">Koło</option>
+            <option value="2">Serce</option>
+            <option value="13">Kwadrat</option>
+            <option value="15">Trójkąt</option>
+        </select>
+    </div>
+
+    <canvas width="800" height="600" id="theCanvas"></canvas>
+
+    <script>
+        "use strict";
+
+        var canvas, graphics;
+        var lastY = 40;
+        var colorAdded = false;
+
+        function init() {
+            canvas = document.getElementById("theCanvas");
+            graphics = canvas.getContext("2d");
+
+            document.getElementById("clearButton").onclick = doClear;
+            canvas.onmousemove = doMouseMove;
+            document.getElementById("shapeSelect").onchange = drawRow;
+        }
+
+        function doClear() {
+            graphics.clearRect(0, 0, canvas.width, canvas.height);
+            lastY = 40;
+        }
+
+        function doMouseMove() {
+            if (!colorAdded) {
+                var select = document.getElementById("colorSelect");
+                var newOpt = document.createElement("option");
+                newOpt.value = "magenta";
+                newOpt.text = "Magenta";
+                select.add(newOpt);
+                colorAdded = true;
+            }
+        }
+
+        function drawRow() {
+            var shape = document.getElementById("shapeSelect").value;
+            var color = document.getElementById("colorSelect").value;
+            
+            if (shape === "none") return;
+
+            graphics.lineWidth = 2;
+            graphics.strokeStyle = "black";
+
+            for (var i = 0; i < 4; i++) {
+                var x = 80 + (i * 180);
+                var y = lastY;
+                var s = 100;
+
+                graphics.fillStyle = color;
+                graphics.beginPath();
+                
+                if (shape === "1") {
+                    graphics.arc(x + s/2, y + s/2, s/2, 0, Math.PI * 2);
+                } else if (shape === "2") {
+                    graphics.moveTo(x + s/2, y + s*0.25);
+                    graphics.bezierCurveTo(x + s/2, y, x, y, x, y + s*0.3);
+                    graphics.bezierCurveTo(x, y + s*0.7, x + s/2, y + s*0.8, x + s/2, y + s);
+                    graphics.bezierCurveTo(x + s/2, y + s*0.8, x + s, y + s*0.7, x + s, y + s*0.3);
+                    graphics.bezierCurveTo(x + s, y, x + s/2, y, x + s/2, y + s*0.25);
+                } else if (shape === "13") {
+                    graphics.rect(x, y, s, s);
+                } else if (shape === "15") {
+                    graphics.moveTo(x + s/2, y);
+                    graphics.lineTo(x + s, y + s);
+                    graphics.lineTo(x, y + s);
+                    graphics.closePath();
+                }
+
+                graphics.fill();
+                graphics.stroke();
+                
+                drawFace(x + s/2, y + s/2);
+            }
+
+            lastY += 140;
+            document.getElementById("shapeSelect").value = "none";
+        }
+
+        function drawFace(cx, cy) {
+            // Oczy
+            graphics.fillStyle = "white";
+            graphics.beginPath();
+            graphics.arc(cx - 18, cy - 12, 9, 0, Math.PI * 2);
+            graphics.fill();
+            graphics.stroke();
+
+            graphics.beginPath();
+            graphics.arc(cx + 18, cy - 12, 9, 0, Math.PI * 2);
+            graphics.fill();
+            graphics.stroke();
+
+            // Źrenice
+            graphics.fillStyle = "black";
+            graphics.beginPath();
+            graphics.arc(cx - 18, cy - 12, 3, 0, Math.PI * 2);
+            graphics.arc(cx + 18, cy - 12, 3, 0, Math.PI * 2);
+            graphics.fill();
+
+            // Usta
+            graphics.beginPath();
+            graphics.arc(cx, cy + 18, 12, 0, Math.PI);
+            graphics.lineTo(cx - 12, cy + 18);
+            graphics.fillStyle = "black";
+            graphics.fill();
+            graphics.stroke();
+
+            // Zęby
+            graphics.fillStyle = "white";
+            graphics.fillRect(cx - 4, cy + 18, 3, 5);
+            graphics.fillRect(cx + 1, cy + 18, 3, 5);
+        }
+    </script>
+</body>
+</html>
